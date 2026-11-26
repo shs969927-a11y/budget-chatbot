@@ -1,0 +1,55 @@
+{
+  "_description": "Canonical essential-expense categories used by the chatbot. 'keywords' are used by the offline rule-based fallback parser and are also listed in the LLM prompt so both paths map user words to the same category keys.",
+  "categories": {
+    "housing": {
+      "label_en": "Housing / Rent",
+      "label_ar": "السكن / الإيجار",
+      "keywords": ["rent", "housing", "mortgage", "apartment", "إيجار", "ايجار", "الإيجار", "الايجار", "سكن", "السكن", "شقة", "الشقة", "قسط البيت"]
+    },
+    "food": {
+      "label_en": "Food & Groceries",
+      "label_ar": "الطعام والمقاضي",
+      "keywords": ["food", "groceries", "grocery", "meals", "أكل", "اكل", "الأكل", "الاكل", "طعام", "الطعام", "مقاضي", "المقاضي", "بقالة", "أغراض البيت"]
+    },
+    "transport": {
+      "label_en": "Transportation",
+      "label_ar": "المواصلات",
+      "keywords": ["transport", "transportation", "fuel", "gas", "petrol", "uber", "car", "مواصلات", "المواصلات", "بنزين", "البنزين", "وقود", "سيارة", "السيارة", "أوبر", "اوبر", "توصيل", "سواق"]
+    },
+    "utilities": {
+      "label_en": "Utilities (electricity/water)",
+      "label_ar": "الفواتير (كهرباء/ماء)",
+      "keywords": ["utilities", "electricity", "water", "bills", "كهرباء", "الكهرباء", "ماء", "الماء", "مويه", "فواتير", "الفواتير", "فاتورة"]
+    },
+    "communication": {
+      "label_en": "Phone & Internet",
+      "label_ar": "الجوال والإنترنت",
+      "keywords": ["phone", "mobile", "internet", "wifi", "جوال", "الجوال", "جوّال", "انترنت", "إنترنت", "الإنترنت", "الانترنت", "نت", "النت", "اتصالات"]
+    },
+    "education": {
+      "label_en": "Education",
+      "label_ar": "التعليم",
+      "keywords": ["education", "tuition", "school", "course", "courses", "books", "تعليم", "التعليم", "دراسة", "الدراسة", "رسوم", "مدرسة", "دورات", "كتب"]
+    },
+    "health": {
+      "label_en": "Health",
+      "label_ar": "الصحة",
+      "keywords": ["health", "medical", "medicine", "insurance", "gym", "صحة", "الصحة", "علاج", "العلاج", "أدوية", "ادوية", "تأمين", "نادي"]
+    },
+    "debt": {
+      "label_en": "Loan / Debt payments",
+      "label_ar": "أقساط وديون",
+      "keywords": ["loan", "debt", "installment", "credit card", "قرض", "القرض", "قسط", "أقساط", "اقساط", "دين", "ديون", "بطاقة"]
+    },
+    "family": {
+      "label_en": "Family support",
+      "label_ar": "مساعدة الأهل",
+      "keywords": ["family", "parents", "support", "أهل", "الأهل", "اهلي", "أهلي", "الوالدين", "مصروف البيت", "عائلة", "العائلة"]
+    },
+    "other": {
+      "label_en": "Other essentials",
+      "label_ar": "مصاريف أساسية أخرى",
+      "keywords": ["other", "misc", "أخرى", "اخرى", "متفرقات", "غيرها"]
+    }
+  }
+}

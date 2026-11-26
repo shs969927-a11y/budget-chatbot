@@ -1,0 +1,34 @@
+digraph G {
+  rankdir=TB; splines=spline; newrank=true; nodesep=0.35; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#4a5568", fillcolor="#f7fafc", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#4a5568", arrowsize=0.7];
+
+  user [label="User\n(student / employee)", shape=ellipse, fillcolor="#e6fffa", color="#2c7a7b"];
+  ui [label="Interface\nStreamlit web app / CLI\n(chat + state panel + charts)", fillcolor="#ebf8ff", color="#2b6cb0"];
+  val [label="1. Input validation\nempty / too long"];
+  nlu [label="2. NLU module (nlu.py)\nExtraction prompt v2\n→ JSON (intent + slots)", fillcolor="#fefcbf", color="#b7791f"];
+  llm [label="LLM\nGemini API  or\nQwen2.5-3B (Ollama/llama.cpp)", shape=cylinder, fillcolor="#fff5f7", color="#b83280"];
+  rule [label="Rule-based\nbackup parser", style="rounded,dashed,filled", fillcolor="#edf2f7"];
+  dv [label="3. Slot validation\n(state.py)\nnegative / zero / too large"];
+  dst [label="4. Dialogue state\nincome · expenses · goal\namount · months · stage", fillcolor="#f0fff4", color="#2f855a"];
+  pol [label="5. Dialogue policy\n(dialogue.py)\nask missing → confirm →\nbuild plan → recalc", fillcolor="#f0fff4", color="#2f855a"];
+  eng [label="6. Budget engine\n(budget_engine.py)\ndeterministic math", fillcolor="#faf5ff", color="#6b46c1"];
+  adv [label="7. Advice generator\nAdvice prompt v2 +\ngrounding & language check", fillcolor="#fefcbf", color="#b7791f"];
+  nlg [label="Response templates\n(nlg.py, AR / EN)"];
+  out [label="Structured result\nbudget table · pie chart\nJSON export", fillcolor="#e6fffa", color="#2c7a7b"];
+
+  {rank=same; user; ui; val;}
+  {rank=same; nlu; llm; rule;}
+  {rank=same; dv; dst; pol;}
+  {rank=same; eng; adv; nlg;}
+  user -> ui [label="message"];
+  ui -> val -> nlu;
+  nlu -> llm [label="prompt + state\n+ last question", dir=both];
+  nlu -> rule [label="on LLM error", style=dashed];
+  nlu -> dv -> dst -> pol;
+  rule -> dv [style=dashed];
+  pol -> nlg [label="question /\nsummary"];
+  pol -> eng [label="confirmed"];
+  eng -> adv; adv -> llm [label="plan JSON", style=dashed, dir=both];
+  eng -> out; adv -> out; nlg -> ui; out -> ui;
+}

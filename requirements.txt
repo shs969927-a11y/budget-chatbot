@@ -1,0 +1,6 @@
+streamlit>=1.48
+openai>=1.40          # client for any OpenAI-compatible server (Ollama, llama.cpp, Groq, OpenAI)
+google-genai>=1.0     # Google Gemini (free tier)
+python-dotenv>=1.0
+pandas>=2.0
+plotly>=5.20

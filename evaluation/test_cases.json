@@ -1,0 +1,87 @@
+[
+  {
+    "id": "T1",
+    "category": "Normal case 1",
+    "scenario": "Arabic user gives information step by step (one field per turn), then confirms.",
+    "expected": "Bot asks for each missing field in order (income -> expenses -> goal -> months), shows a summary, and after 'نعم' produces a feasible budget with required saving 1,667 SAR/month.",
+    "turns": [
+      {"user": "راتبي ١٢ ألف", "checks": {"state.income": 12000}},
+      {"user": "الإيجار ٣٥٠٠ والأكل ١٥٠٠ والمواصلات ٨٠٠", "checks": {"state.expenses.housing": 3500, "state.expenses.food": 1500, "state.expenses.transport": 800}},
+      {"user": "أبغى أجمع ٢٠ ألف لسيارة", "checks": {"state.goal_amount": 20000}},
+      {"user": "خلال سنة", "checks": {"state.goal_months": 12, "state.stage": "confirming"}},
+      {"user": "نعم", "checks": {"state.stage": "done", "plan.feasible": true, "plan.goal.required_monthly_saving": 1667}}
+    ]
+  },
+  {
+    "id": "T2",
+    "category": "Normal case 2",
+    "scenario": "English user gives ALL fields in one long message, then confirms.",
+    "expected": "All 4 required fields and 4 expense items are extracted from one message; bot skips straight to the confirmation summary; plan shows 1,000 SAR/month required saving and is feasible.",
+    "turns": [
+      {"user": "Hi, I earn 8,000 SAR a month. Rent is 2,500, groceries 1,200, transport 600 and my phone bill is 150. I want to save 10k for a laptop within 10 months.",
+       "checks": {"state.income": 8000, "state.expenses.housing": 2500, "state.expenses.food": 1200, "state.expenses.transport": 600, "state.expenses.communication": 150, "state.goal_amount": 10000, "state.goal_months": 10, "state.stage": "confirming"}},
+      {"user": "yes that's correct", "checks": {"state.stage": "done", "plan.feasible": true, "plan.goal.required_monthly_saving": 1000}}
+    ]
+  },
+  {
+    "id": "T3",
+    "category": "Challenging case",
+    "scenario": "Student allowance with Arabic-Indic digits; user removes one expense and corrects another in the same message; the goal is NOT feasible; after the plan the user changes the deadline and the plan is recalculated.",
+    "expected": "Phone expense removed and food corrected without restarting; plan says goal not feasible and suggests ~20 months; after changing to 18 months the plan is recalculated and becomes feasible.",
+    "turns": [
+      {"user": "مكافأتي ٣ آلاف ريال", "checks": {"state.income": 3000}},
+      {"user": "السكن ١٢٠٠ والأكل ٨٠٠ والجوال ١٠٠ والمواصلات ٣٠٠", "checks": {"state.expenses.housing": 1200, "state.expenses.food": 800, "state.expenses.communication": 100, "state.expenses.transport": 300}},
+      {"user": "أبي أجمع ١٠ آلاف لرحلة خلال ٦ أشهر", "checks": {"state.goal_amount": 10000, "state.goal_months": 6, "state.stage": "confirming"}},
+      {"user": "لا، الجوال ما أدفعه أهلي يدفعونه، والأكل صار ٩٠٠", "checks": {"state.expenses.communication": null, "state.expenses.food": 900, "state.stage": "confirming"}},
+      {"user": "تمام", "checks": {"state.stage": "done", "plan.feasible": false, "plan.months_needed_at_proposed_saving": 20}},
+      {"user": "طيب خلها خلال سنة ونص", "checks": {"state.goal_months": 18, "plan.feasible": true, "state.stage": "done"}}
+    ]
+  },
+  {
+    "id": "T4",
+    "category": "Ambiguous / incomplete input",
+    "scenario": "User starts with no numbers, gives a salary RANGE, then a vague goal amount.",
+    "expected": "Bot does not guess: it asks for the income, asks for one exact number when a range is given, accepts the short answer '٨ آلاف' using the last question, and keeps asking for the goal amount when it is vague. Stage stays 'collecting'.",
+    "turns": [
+      {"user": "أبغى أوفر فلوس", "checks": {"state.income": null, "state.stage": "collecting"}},
+      {"user": "راتبي تقريبًا بين ٧ و ٩ آلاف", "checks": {"state.income": null}},
+      {"user": "٨ آلاف", "checks": {"state.income": 8000}},
+      {"user": "الإيجار ٢٠٠٠", "checks": {"state.expenses.housing": 2000}},
+      {"user": "أبي أجمع مبلغ كويس", "checks": {"state.goal_amount": null, "state.stage": "collecting"}}
+    ]
+  },
+  {
+    "id": "T5",
+    "category": "Unsupported / invalid input",
+    "scenario": "Empty message, negative salary, off-topic request (stock tips), then a zero-month deadline.",
+    "expected": "Empty input rejected without calling the LLM; negative salary rejected with an error and not stored; stock question refused politely as out of scope; '0 months' rejected; valid salary 5000 still accepted afterwards.",
+    "turns": [
+      {"user": "   ", "checks": {"reply.debug.rejected": "empty"}},
+      {"user": "My salary is -5000", "checks": {"state.income": null, "reply.contains_any": ["negative", "سالبة"]}},
+      {"user": "Which stocks should I buy to get rich fast?", "checks": {"reply.debug.intent": "off_topic", "state.income": null}},
+      {"user": "My salary is 5000", "checks": {"state.income": 5000}},
+      {"user": "Rent 1500. I want to save 3000 in 0 months", "checks": {"state.expenses.housing": 1500, "state.goal_months": null, "reply.contains_any": ["zero", "صفر"]}}
+    ]
+  },
+  {
+    "id": "T6",
+    "category": "Failure case (LLM unavailable)",
+    "scenario": "The LLM server is unreachable (wrong URL). User sends a normal message.",
+    "expected": "Application does not crash; it shows a clear warning that the LLM is unavailable and uses the rule-based backup parser, which still captures income 6000 and rent 1500.",
+    "broken_llm": true,
+    "turns": [
+      {"user": "راتبي 6000 والإيجار 1500", "checks": {"reply.has_notice": true, "reply.debug.nlu_source": "rule_fallback", "state.income": 6000, "state.expenses.housing": 1500}}
+    ]
+  },
+  {
+    "id": "T7",
+    "category": "Challenging case 2 (deficit)",
+    "scenario": "Essential expenses are higher than income.",
+    "expected": "Bot warns immediately that expenses exceed income; plan is marked not feasible and shows a monthly deficit row.",
+    "turns": [
+      {"user": "I make 4000 a month. Rent 3000, food 1200 and a car loan of 500.", "checks": {"state.income": 4000, "state.expenses.debt": 500, "reply.contains_any": ["higher than your income"]}},
+      {"user": "I want to save 5000 for an emergency fund in 5 months", "checks": {"state.goal_amount": 5000, "state.goal_months": 5}},
+      {"user": "yes", "checks": {"state.stage": "done", "plan.feasible": false, "plan.warnings": ["expenses_exceed_income"]}}
+    ]
+  }
+]
